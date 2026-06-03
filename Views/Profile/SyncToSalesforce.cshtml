@@ -1,0 +1,217 @@
+﻿@model SalesforceCRM.Models.SalesforceSyncViewModel
+@{
+    ViewData["Title"] = "Sync to Salesforce";
+    var user = ViewBag.TargetUser as SalesforceCRM.Models.ApplicationUser;
+}
+
+<div class="row mb-3 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-cloud-upload-fill text-primary me-2"></i>Sync to Salesforce CRM
+        </h2>
+        <p class="text-muted mt-1 mb-0">
+            Complete the form below to create an <strong>Account</strong> and linked
+            <strong>Contact</strong> in your Salesforce org.
+        </p>
+    </div>
+    <div class="col-auto">
+        <a asp-controller="Profile" asp-action="Index"
+           asp-route-userId="@user?.Id"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Profile
+        </a>
+    </div>
+</div>
+
+@* ✅ Validation Summary *@
+<div asp-validation-summary="All" class="alert alert-danger"
+     style="display:@(ViewData.ModelState.IsValid ? "none" : "block")">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Please fix the errors below before submitting.
+</div>
+
+<form asp-controller="Profile" asp-action="SyncToSalesforce"
+      asp-route-userId="@user?.Id"
+      method="post" id="sfForm">
+    @Html.AntiForgeryToken()
+
+    <!-- Contact Information -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white py-3 rounded-top">
+            <h5 class="mb-0"><i class="bi bi-person-fill me-2"></i>Contact Information</h5>
+            <small class="opacity-75">Salesforce Contact record</small>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label fw-semibold">
+                        First Name <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input asp-for="FirstName" class="form-control @(ViewData.ModelState["FirstName"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="John" />
+                    </div>
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label fw-semibold">
+                        Last Name <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input asp-for="LastName" class="form-control @(ViewData.ModelState["LastName"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Doe" />
+                    </div>
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold">
+                        Email <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input asp-for="Email" class="form-control @(ViewData.ModelState["Email"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="john.doe@company.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label fw-semibold">Phone</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                        <input asp-for="Phone" class="form-control" placeholder="+1 555-000-0000" />
+                    </div>
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Title" class="form-label fw-semibold">Job Title</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-briefcase"></i></span>
+                        <input asp-for="Title" class="form-control" placeholder="Software Engineer" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account / Company Information -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-info text-white py-3 rounded-top">
+            <h5 class="mb-0"><i class="bi bi-building me-2"></i>Company / Account Information</h5>
+            <small class="opacity-75">Salesforce Account record</small>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="AccountName" class="form-label fw-semibold">
+                        Company Name <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-building"></i></span>
+                        <input asp-for="AccountName" class="form-control @(ViewData.ModelState["AccountName"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Acme Corporation" />
+                    </div>
+                    <span asp-validation-for="AccountName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Industry" class="form-label fw-semibold">Industry</label>
+                    <select asp-for="Industry" class="form-select">
+                        <option value="">— Select Industry —</option>
+                        <option>Technology</option>
+                        <option>Finance</option>
+                        <option>Healthcare</option>
+                        <option>Retail</option>
+                        <option>Manufacturing</option>
+                        <option>Education</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Website" class="form-label fw-semibold">Website</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                        <input asp-for="Website" class="form-control" placeholder="https://company.com" />
+                    </div>
+                    <span asp-validation-for="Website" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NumberOfEmployees" class="form-label fw-semibold">Number of Employees</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-people"></i></span>
+                        <input asp-for="NumberOfEmployees" class="form-control" type="number" placeholder="50" />
+                    </div>
+                    <span asp-validation-for="NumberOfEmployees" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Address -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white py-3 rounded-top">
+            <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Billing Address</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="BillingStreet" class="form-label fw-semibold">Street</label>
+                    <input asp-for="BillingStreet" class="form-control" placeholder="123 Main St" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="BillingCity" class="form-label fw-semibold">City</label>
+                    <input asp-for="BillingCity" class="form-control" placeholder="New York" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="BillingState" class="form-label fw-semibold">
+                        State <small class="text-muted fw-normal">(2-letter code e.g. NY, CA)</small>
+                    </label>
+                    <input asp-for="BillingState" class="form-control" placeholder="NY" maxlength="2" />
+                    <small class="text-muted">⚠️ Use 2-letter state code only</small>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="BillingPostalCode" class="form-label fw-semibold">Postal Code</label>
+                    <input asp-for="BillingPostalCode" class="form-control" placeholder="10001" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="BillingCountry" class="form-label fw-semibold">Country</label>
+                    <input asp-for="BillingCountry" class="form-control" placeholder="US" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-warning py-3 rounded-top">
+            <h5 class="mb-0"><i class="bi bi-chat-text me-2"></i>Notes / Marketing Preferences</h5>
+        </div>
+        <div class="card-body p-4">
+            <label asp-for="Description" class="form-label fw-semibold">Notes</label>
+            <textarea asp-for="Description" class="form-control" rows="3"
+                      placeholder="e.g. Interested in enterprise plan, prefers email contact…"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="d-flex gap-3 justify-content-end mb-5">
+        <a asp-controller="Profile" asp-action="Index"
+           asp-route-userId="@user?.Id"
+           class="btn btn-outline-secondary px-4">
+            Cancel
+        </a>
+        <button type="submit" id="submitBtn" class="btn btn-primary px-5 fw-semibold">
+            <i class="bi bi-cloud-upload me-2"></i>Create Account &amp; Contact in Salesforce
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('sfForm').addEventListener('submit', function () {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Syncing to Salesforce…';
+        });
+    </script>
+}

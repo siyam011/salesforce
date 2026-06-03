@@ -1,0 +1,160 @@
+﻿@model SalesforceCRM.Models.ApplicationUser
+@{
+    ViewData["Title"] = "User Profile";
+    var user = Model;
+    bool canAct = ViewBag.IsOwnerOrAdmin ?? false;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-person-circle text-primary me-2"></i>User Profile
+        </h2>
+    </div>
+    <div class="col-auto">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Home
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile card -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 text-center">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;">
+                    <i class="bi bi-person-fill fs-2 text-primary"></i>
+                </div>
+                <h4 class="fw-bold mb-0">@(user?.FullName ?? user?.UserName)</h4>
+                <p class="text-muted small mt-1">@user?.Email</p>
+
+                <hr />
+
+                <dl class="text-start row mb-0 small">
+                    <dt class="col-5 text-muted">User ID</dt>
+                    <dd class="col-7 text-truncate"><code>@user?.Id</code></dd>
+
+                    <dt class="col-5 text-muted">Phone</dt>
+                    <dd class="col-7">@(user?.PhoneNumber ?? "—")</dd>
+
+                    <dt class="col-5 text-muted">SF Account</dt>
+                    <dd class="col-7">
+                        @if (!string.IsNullOrEmpty(user?.SalesforceAccountId))
+                        {
+                            <span class="badge bg-success">Synced</span>
+                            <br />
+                            <code class="small">@user.SalesforceAccountId</code>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not synced</span>
+                        }
+                    </dd>
+
+                    <dt class="col-5 text-muted">SF Contact</dt>
+                    <dd class="col-7">
+                        @if (!string.IsNullOrEmpty(user?.SalesforceContactId))
+                        {
+                            <span class="badge bg-success">Synced</span>
+                            <br />
+                            <code class="small">@user.SalesforceContactId</code>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not synced</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions panel -->
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-semibold mb-3">
+                    <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Profile Actions
+                </h5>
+
+                @if (canAct)
+                {
+                    <div class="list-group list-group-flush">
+
+                        @if (user?.IsSyncedToSalesforce == true)
+                        {
+                            <div class="list-group-item border rounded-3 mb-2 p-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="text-success fs-3"><i class="bi bi-cloud-check-fill"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Already Synced to Salesforce</div>
+                                        <small class="text-muted">
+                                            This user's Account &amp; Contact already exist in Salesforce.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Profile"
+                               asp-action="SyncToSalesforce"
+                               asp-route-userId="@user?.Id"
+                               class="list-group-item list-group-item-action border rounded-3 mb-2 p-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="text-primary fs-3"><i class="bi bi-cloud-upload-fill"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Sync to Salesforce CRM</div>
+                                        <small class="text-muted">
+                                            Create an Account &amp; Contact in Salesforce with additional
+                                            business information for marketing &amp; sales.
+                                        </small>
+                                    </div>
+                                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                                </div>
+                            </a>
+                        }
+
+                        <a href="#" class="list-group-item list-group-item-action border rounded-3 mb-2 p-3 disabled opacity-50">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-secondary fs-3"><i class="bi bi-pencil-square"></i></div>
+                                <div>
+                                    <div class="fw-semibold">Edit Profile</div>
+                                    <small class="text-muted">Update name, phone, and preferences.</small>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="#" class="list-group-item list-group-item-action border rounded-3 p-3 disabled opacity-50">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-secondary fs-3"><i class="bi bi-bell"></i></div>
+                                <div>
+                                    <div class="fw-semibold">Notification Settings</div>
+                                    <small class="text-muted">Manage email and newsletter preferences.</small>
+                                </div>
+                            </div>
+                        </a>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary">
+                        <i class="bi bi-lock-fill me-2"></i>
+                        Actions are only visible to the account owner or an administrator.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
